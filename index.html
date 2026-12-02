@@ -1,0 +1,972 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Central de Reservas | Anhanguera Taquaral</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script defer src="config.js"></script>
+    <script defer src="app.js"></script>
+</head>
+
+<body>
+
+    <div id="loading-screen" class="loading-screen">
+        <div class="spinner"></div>
+        <h2>Central de Reservas</h2>
+        <p>Carregando sistema...</p>
+    </div>
+
+    <!-- LOGIN -->
+
+    <section id="login-screen" class="login-screen" hidden>
+
+        <div class="login-brand">
+            <div class="brand-content">
+
+                <div class="brand-logo">ANHANGUERA</div>
+                <span class="brand-unit">CAMPINAS TAQUARAL</span>
+
+                <h1>
+                    Organize espaços.<br>
+                    Conecte pessoas.<br>
+                    Transforme experiências.
+                </h1>
+
+                <p>
+                    Central interna de gerenciamento de reservas,
+                    eventos corporativos e espaços acadêmicos.
+                </p>
+
+                <div class="login-features">
+                    <span>Agenda integrada</span>
+                    <span>Gestão de responsabilidades</span>
+                    <span>Controle de disponibilidade</span>
+                    <span>Organização de espaços</span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="login-container">
+            <div class="login-card">
+
+                <span class="eyebrow">PORTAL CORPORATIVO</span>
+
+                <h2>Bem-vindo!</h2>
+
+                <p>Entre com sua conta para acessar a Central de Reservas.</p>
+
+                <form id="login-form">
+
+                    <label for="login-email">E-mail</label>
+
+                    <input
+                        id="login-email"
+                        type="email"
+                        placeholder="Digite seu e-mail"
+                        autocomplete="username"
+                        required
+                    >
+
+                    <label for="login-password">Senha</label>
+
+                    <input
+                        id="login-password"
+                        type="password"
+                        placeholder="Digite sua senha"
+                        autocomplete="current-password"
+                        required
+                    >
+
+                    <div id="login-error" class="error-message" hidden></div>
+
+                    <button
+                        id="login-button"
+                        type="submit"
+                        class="btn btn-primary btn-block"
+                    >
+                        Acessar sistema
+                    </button>
+
+                </form>
+
+                <div class="restricted-access">
+                    Acesso exclusivo para colaboradores autorizados.
+                </div>
+
+                <footer>
+                    Anhanguera Campinas Taquaral
+                    <br>
+                    Central de Reservas 1.0
+                </footer>
+
+            </div>
+        </div>
+
+    </section>
+
+    <!-- SISTEMA PRINCIPAL -->
+
+    <div id="app-screen" class="app-screen" hidden>
+
+        <div id="sidebar-overlay" class="sidebar-overlay" hidden></div>
+
+        <aside id="sidebar" class="sidebar">
+
+            <div class="sidebar-brand">
+                <strong>ANHANGUERA</strong>
+                <span>Central de Reservas</span>
+                <small>Campinas Taquaral</small>
+            </div>
+
+            <nav class="sidebar-navigation">
+
+                <span class="nav-label">PRINCIPAL</span>
+
+                <button class="nav-item active" data-page="dashboard">
+                    <span class="nav-icon">▦</span>
+                    Dashboard
+                </button>
+
+                <button class="nav-item" data-page="agenda">
+                    <span class="nav-icon">▣</span>
+                    Agenda
+                </button>
+
+                <button
+                    class="nav-item"
+                    data-page="nova-reserva"
+                    data-permission="criar-reserva"
+                    hidden
+                >
+                    <span class="nav-icon">＋</span>
+                    Nova reserva
+                </button>
+
+                <button class="nav-item" data-page="reservas">
+                    <span class="nav-icon">☷</span>
+                    Todas as reservas
+                </button>
+
+                <span class="nav-label">OPERACIONAL</span>
+
+                <button class="nav-item" data-page="tarefas">
+                    <span class="nav-icon">☑</span>
+                    Minhas tarefas
+                    <span id="tasks-counter" class="nav-counter">0</span>
+                </button>
+
+                <button class="nav-item" data-page="organizacao">
+                    <span class="nav-icon">▤</span>
+                    Organização de salas
+                </button>
+
+                <button class="nav-item" data-page="notificacoes">
+                    <span class="nav-icon">◉</span>
+                    Notificações
+                    <span id="notifications-counter" class="nav-counter">0</span>
+                </button>
+
+                <div id="admin-navigation" hidden>
+
+                    <span class="nav-label">ADMINISTRAÇÃO</span>
+
+                    <button class="nav-item" data-page="salas">
+                        <span class="nav-icon">▥</span>
+                        Salas e espaços
+                    </button>
+
+                    <button class="nav-item" data-page="empresas">
+                        <span class="nav-icon">▦</span>
+                        Empresas
+                    </button>
+
+                    <button class="nav-item" data-page="colaboradores">
+                        <span class="nav-icon">♙</span>
+                        Colaboradores
+                    </button>
+
+                    <button class="nav-item" data-page="historico">
+                        <span class="nav-icon">◷</span>
+                        Histórico
+                    </button>
+
+                </div>
+
+            </nav>
+
+            <div class="sidebar-footer">
+
+                <div id="sidebar-avatar" class="avatar">U</div>
+
+                <div class="sidebar-user">
+                    <strong id="sidebar-user-name">Usuário</strong>
+                    <small id="sidebar-user-role">Colaborador</small>
+                </div>
+
+                <button id="logout-button" class="logout-button">
+                    Sair
+                </button>
+
+            </div>
+
+        </aside>
+
+        <!-- CONTEÚDO PRINCIPAL -->
+
+        <main class="main-content">
+
+            <header class="topbar">
+
+                <div class="topbar-left">
+
+                    <button
+                        id="menu-toggle"
+                        class="menu-toggle"
+                        aria-label="Abrir menu"
+                        aria-expanded="false"
+                    >
+                        ☰
+                    </button>
+
+                    <div>
+                        <span class="breadcrumb">Central de Reservas</span>
+                        <h2 id="page-title">Dashboard</h2>
+                    </div>
+
+                </div>
+
+                <div class="topbar-right">
+
+                    <span id="current-date" class="current-date"></span>
+
+                    <button
+                        id="notification-button"
+                        class="notification-button"
+                        aria-label="Notificações"
+                    >
+                        Notificações
+                        <span id="top-notifications-counter">0</span>
+                    </button>
+
+                </div>
+
+            </header>
+
+            <div id="page-content" class="page-content">
+
+                <!-- DASHBOARD -->
+
+                <section id="page-dashboard" class="page">
+
+                    <div class="welcome-banner">
+
+                        <div>
+                            <span class="eyebrow">CENTRAL DE GESTÃO</span>
+                            <h1 id="welcome-title">Bem-vindo!</h1>
+
+                            <p>
+                                Acompanhe os eventos, reservas e
+                                responsabilidades da unidade.
+                            </p>
+                        </div>
+
+                        <button
+                            class="btn btn-primary"
+                            data-go="nova-reserva"
+                            data-permission="criar-reserva"
+                            hidden
+                        >
+                            + Nova reserva
+                        </button>
+
+                    </div>
+
+                    <div class="stats-grid">
+
+                        <article class="stat-card">
+                            <span>Reservas de hoje</span>
+                            <strong id="stat-hoje">0</strong>
+                            <small>Eventos agendados</small>
+                        </article>
+
+                        <article class="stat-card">
+                            <span>Próximos eventos</span>
+                            <strong id="stat-proximos">0</strong>
+                            <small>Reservas futuras</small>
+                        </article>
+
+                        <article class="stat-card">
+                            <span>Salas cadastradas</span>
+                            <strong id="stat-salas">0</strong>
+                            <small>Espaços ativos</small>
+                        </article>
+
+                        <article class="stat-card">
+                            <span>Organização pendente</span>
+                            <strong id="stat-pendencias">0</strong>
+                            <small>Espaços a preparar</small>
+                        </article>
+
+                    </div>
+
+                    <div class="dashboard-grid">
+
+                        <article class="panel">
+
+                            <div class="panel-header">
+                                <h3>Próximas reservas</h3>
+
+                                <button
+                                    class="btn btn-secondary"
+                                    data-go="agenda"
+                                >
+                                    Ver agenda
+                                </button>
+                            </div>
+
+                            <div
+                                id="dashboard-reservas"
+                                class="panel-content"
+                            ></div>
+
+                        </article>
+
+                        <article class="panel">
+
+                            <div class="panel-header">
+                                <h3>Minhas responsabilidades</h3>
+                            </div>
+
+                            <div
+                                id="dashboard-tarefas"
+                                class="panel-content"
+                            ></div>
+
+                        </article>
+
+                    </div>
+
+                </section>
+
+                <!-- AGENDA -->
+
+                <section id="page-agenda" class="page" hidden>
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h2>Agenda de reservas</h2>
+                            <p>Consulte a ocupação dos espaços.</p>
+                        </div>
+
+                        <button
+                            class="btn btn-primary"
+                            data-go="nova-reserva"
+                            data-permission="criar-reserva"
+                            hidden
+                        >
+                            + Nova reserva
+                        </button>
+
+                    </div>
+
+                    <article class="panel">
+
+                        <div class="calendar-toolbar">
+
+                            <button id="calendar-prev" class="btn btn-secondary">
+                                ‹
+                            </button>
+
+                            <h3 id="calendar-title"></h3>
+
+                            <button id="calendar-next" class="btn btn-secondary">
+                                ›
+                            </button>
+
+                            <button id="calendar-today" class="btn btn-secondary">
+                                Hoje
+                            </button>
+
+                            <select id="calendar-room-filter">
+                                <option value="">Todos os espaços</option>
+                            </select>
+
+                        </div>
+
+                        <div id="calendar-grid" class="calendar-grid"></div>
+
+                    </article>
+
+                    <article class="panel">
+
+                        <div class="panel-header">
+                            <h3 id="selected-day-title">Reservas do dia</h3>
+                        </div>
+
+                        <div
+                            id="calendar-day-events"
+                            class="panel-content"
+                        ></div>
+
+                    </article>
+
+                </section>
+
+                <!-- NOVA RESERVA -->
+
+                <section id="page-nova-reserva" class="page" hidden>
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Nova reserva</h2>
+                            <p>Cadastre o evento e defina os responsáveis.</p>
+                        </div>
+                    </div>
+
+                    <form id="reservation-form">
+
+                        <article class="panel">
+
+                            <div class="panel-header">
+                                <h3>1. Informações do evento</h3>
+                            </div>
+
+                            <div class="panel-content form-grid">
+
+                                <div class="form-field">
+
+                                    <label for="reservation-company">Empresa</label>
+
+                                    <select id="reservation-company" required></select>
+
+                                    <button
+                                        id="quick-company-button"
+                                        class="btn btn-secondary"
+                                        type="button"
+                                    >
+                                        + Cadastrar empresa
+                                    </button>
+
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="reservation-title">Nome do evento</label>
+                                    <input id="reservation-title" required>
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="reservation-date">Data do evento</label>
+                                    <input id="reservation-date" type="date" required>
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="reservation-participants">Participantes</label>
+
+                                    <input
+                                        id="reservation-participants"
+                                        type="number"
+                                        min="1"
+                                        required
+                                    >
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="reservation-start">Horário de início</label>
+                                    <input id="reservation-start" type="time" required>
+                                </div>
+
+                                <div class="form-field">
+                                    <label for="reservation-end">Horário de término</label>
+                                    <input id="reservation-end" type="time" required>
+                                </div>
+
+                                <div class="form-field full-width">
+
+                                    <label for="reservation-description">
+                                        Descrição do evento
+                                    </label>
+
+                                    <textarea
+                                        id="reservation-description"
+                                        rows="3"
+                                    ></textarea>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                        <article class="panel">
+
+                            <div class="panel-header">
+                                <h3>2. Responsável pela empresa</h3>
+                            </div>
+
+                            <div class="panel-content form-grid">
+
+                                <div class="form-field">
+                                    <label for="reservation-creator">
+                                        Reserva cadastrada por
+                                    </label>
+
+                                    <input id="reservation-creator" readonly>
+                                </div>
+
+                                <div class="form-field">
+
+                                    <label for="reservation-owner">
+                                        Responsável pelo relacionamento com a empresa
+                                    </label>
+
+                                    <select id="reservation-owner" required></select>
+
+                                </div>
+
+                            </div>
+
+                        </article>
+
+                        <article class="panel">
+
+                            <div class="panel-header">
+
+                                <h3>3. Salas e responsabilidades</h3>
+
+                                <button
+                                    id="add-room-button"
+                                    class="btn btn-secondary"
+                                    type="button"
+                                >
+                                    + Adicionar sala
+                                </button>
+
+                            </div>
+
+                            <div
+                                id="reservation-rooms"
+                                class="panel-content"
+                            ></div>
+
+                        </article>
+
+                        <article class="panel">
+
+                            <div class="panel-header">
+                                <h3>4. Observações gerais</h3>
+                            </div>
+
+                            <div class="panel-content">
+
+                                <textarea
+                                    id="reservation-notes"
+                                    rows="4"
+                                    aria-label="Observações gerais"
+                                    placeholder="Informe necessidades específicas do evento."
+                                ></textarea>
+
+                            </div>
+
+                        </article>
+
+                        <article class="panel responsibility-panel">
+
+                            <div class="panel-header">
+                                <h3>5. Responsabilidades da empresa</h3>
+                            </div>
+
+                            <div class="panel-content">
+
+                                <p>
+                                    A empresa visitante deverá providenciar,
+                                    caso necessário:
+                                </p>
+
+                                <ul class="responsibility-list">
+                                    <li>Água</li>
+                                    <li>Copos</li>
+                                    <li>Sinalização do evento</li>
+                                    <li>Extensões elétricas</li>
+                                </ul>
+
+                                <label class="checkbox-label">
+
+                                    <input
+                                        id="company-responsibility-confirm"
+                                        type="checkbox"
+                                        required
+                                    >
+
+                                    Estou ciente das responsabilidades
+                                    da empresa visitante.
+
+                                </label>
+
+                            </div>
+
+                        </article>
+
+                        <div
+                            id="reservation-error"
+                            class="error-message"
+                            hidden
+                        ></div>
+
+                        <div class="form-actions">
+
+                            <button
+                                class="btn btn-secondary"
+                                type="button"
+                                data-go="agenda"
+                            >
+                                Cancelar
+                            </button>
+
+                            <button
+                                id="save-reservation-button"
+                                class="btn btn-primary"
+                                type="submit"
+                            >
+                                Confirmar reserva
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+                <!-- RESERVAS -->
+
+                <section id="page-reservas" class="page" hidden>
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Todas as reservas</h2>
+                            <p>Gerencie e consulte os eventos cadastrados.</p>
+                        </div>
+                    </div>
+
+                    <article class="panel">
+
+                        <div class="filters">
+
+                            <input
+                                id="reservation-search"
+                                type="search"
+                                placeholder="Buscar empresa ou evento..."
+                                aria-label="Buscar empresa ou evento"
+                            >
+
+                            <select id="reservation-status-filter">
+
+                                <option value="">Todos os status</option>
+                                <option value="confirmada">Confirmada</option>
+                                <option value="em_preparacao">Em preparação</option>
+                                <option value="sala_preparada">Sala preparada</option>
+                                <option value="em_andamento">Em andamento</option>
+                                <option value="finalizada">Finalizada</option>
+                                <option value="cancelada">Cancelada</option>
+
+                            </select>
+
+                            <input id="reservation-filter-date" type="date">
+
+                        </div>
+
+                        <div id="reservations-list" class="panel-content"></div>
+
+                    </article>
+
+                </section>
+
+                <!-- MINHAS TAREFAS -->
+
+                <section id="page-tarefas" class="page" hidden>
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h2>Minhas tarefas</h2>
+                            <p>Confira as responsabilidades atribuídas a você.</p>
+                        </div>
+
+                    </div>
+
+                    <div id="my-tasks-list" class="cards-list"></div>
+
+                </section>
+
+                <!-- ORGANIZAÇÃO -->
+
+                <section id="page-organizacao" class="page" hidden>
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h2>Organização de salas</h2>
+                            <p>
+                                Acompanhe a limpeza, preparação,
+                                equipamentos e recepção.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="filters">
+
+                        <input id="organization-date" type="date">
+
+                        <select id="organization-status">
+
+                            <option value="">Todos os status</option>
+                            <option value="pendente">Pendente</option>
+                            <option value="em_preparacao">Em preparação</option>
+                            <option value="preparada">Preparada</option>
+                            <option value="finalizada">Finalizada</option>
+
+                        </select>
+
+                    </div>
+
+                    <div id="organization-list" class="cards-list"></div>
+
+                </section>
+
+                <!-- NOTIFICAÇÕES -->
+
+                <section id="page-notificacoes" class="page" hidden>
+
+                    <div class="section-heading">
+                        <div>
+                            <h2>Notificações</h2>
+                            <p>Receba avisos sobre eventos e responsabilidades.</p>
+                        </div>
+                    </div>
+
+                    <div id="notifications-list" class="cards-list"></div>
+
+                </section>
+
+                <!-- SALAS -->
+
+                <section id="page-salas" class="page" hidden>
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h2>Salas e espaços</h2>
+                            <p>Gerencie os espaços disponíveis para reserva.</p>
+                        </div>
+
+                        <button id="new-room-button" class="btn btn-primary">
+                            + Nova sala
+                        </button>
+
+                    </div>
+
+                    <article class="panel">
+                        <div id="rooms-list" class="table-container"></div>
+                    </article>
+
+                </section>
+
+                <!-- EMPRESAS -->
+
+                <section id="page-empresas" class="page" hidden>
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h2>Empresas</h2>
+                            <p>Gerencie as empresas cadastradas.</p>
+                        </div>
+
+                        <button id="new-company-button" class="btn btn-primary">
+                            + Nova empresa
+                        </button>
+
+                    </div>
+
+                    <article class="panel">
+                        <div id="companies-list" class="table-container"></div>
+                    </article>
+
+                </section>
+
+                <!-- COLABORADORES -->
+
+                <section id="page-colaboradores" class="page" hidden>
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h2>Colaboradores</h2>
+                            <p>Gerencie acessos, setores e permissões.</p>
+                        </div>
+
+                        <button id="link-user-button" class="btn btn-primary">
+                            Vincular usuário
+                        </button>
+
+                    </div>
+
+                    <article class="panel">
+                        <div id="employees-list" class="table-container"></div>
+                    </article>
+
+                </section>
+
+                <!-- HISTÓRICO -->
+
+                <section id="page-historico" class="page" hidden>
+
+                    <div class="section-heading">
+
+                        <div>
+                            <h2>Histórico de alterações</h2>
+                            <p>Auditoria das atividades realizadas no sistema.</p>
+                        </div>
+
+                    </div>
+
+                    <article class="panel">
+                        <div id="history-list" class="table-container"></div>
+                    </article>
+
+                </section>
+
+            </div>
+
+            <footer class="app-footer">
+                Central de Reservas Taquaral 1.0 · Uso interno
+            </footer>
+
+        </main>
+
+    </div>
+
+    <!-- MODELO DE SALA NO FORMULÁRIO -->
+
+    <template id="room-form-template">
+
+        <article class="reservation-room-card">
+
+            <div class="room-card-header">
+
+                <h4>Espaço reservado</h4>
+
+                <button
+                    type="button"
+                    class="btn btn-danger remove-room-button"
+                >
+                    Remover
+                </button>
+
+            </div>
+
+            <div class="form-grid">
+
+                <div class="form-field full-width">
+
+                    <label>Sala ou espaço</label>
+
+                    <select class="room-select" required></select>
+
+                    <div class="room-availability"></div>
+
+                </div>
+
+                <div class="form-field">
+                    <label>Início da preparação</label>
+                    <input class="room-preparation" type="time" required>
+                </div>
+
+                <div class="form-field">
+                    <label>Horário de liberação da sala</label>
+                    <input class="room-release" type="time" required>
+                </div>
+
+                <div class="form-field">
+
+                    <label>Responsável pela organização</label>
+
+                    <select class="room-organizer" required></select>
+
+                </div>
+
+                <div class="form-field">
+
+                    <label>Responsável pela abertura e recepção</label>
+
+                    <select class="room-receiver" required></select>
+
+                </div>
+
+                <div class="form-field full-width">
+
+                    <h4>Limpeza, organização e equipamentos</h4>
+
+                    <div class="room-resources resource-grid"></div>
+
+                </div>
+
+                <div class="form-field full-width">
+
+                    <label>Instruções específicas da sala</label>
+
+                    <textarea
+                        class="room-notes"
+                        rows="3"
+                        placeholder="Ex.: organizar as cadeiras em formato de U."
+                    ></textarea>
+
+                </div>
+
+            </div>
+
+        </article>
+
+    </template>
+
+    <!-- JANELA MODAL -->
+
+    <dialog id="modal" class="modal">
+
+        <div class="modal-header">
+
+            <h3 id="modal-title"></h3>
+
+            <button
+                id="modal-close"
+                class="modal-close"
+                type="button"
+                aria-label="Fechar"
+            >
+                ×
+            </button>
+
+        </div>
+
+        <div id="modal-content" class="modal-content"></div>
+
+    </dialog>
+
+    <!-- AVISOS DO SISTEMA -->
+
+    <div
+        id="toast-container"
+        class="toast-container"
+        aria-live="polite"
+    ></div>
+
+</body>
+</html>
